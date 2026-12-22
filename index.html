@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pocket Instructor</title>
+<meta name="description" content="Offline snowboard teaching, first aid and German reference.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a3d7a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Instructor">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a href="#" class="home" aria-label="Home">⌂</a>
+  <input id="q" type="search" placeholder="Search: burn, heel…" autocomplete="off" enterkeyhint="search" aria-label="Search">
+  <a href="#sos" class="sos">⚠ SOS</a>
+</header>
+<main id="app" tabindex="-1"></main>
+<div id="show" hidden role="dialog" aria-label="Show to client"><p></p><small></small><button type="button">Close</button></div>
+<script src="content.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
