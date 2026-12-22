@@ -45,6 +45,10 @@ const Q = [
   ['turns', 'Standard turns focus?', 'Lateral movement to the new edge', 'Rotating the arms', 'Sitting back', 'Jumping the edges'],
   ['turns', 'In a C-turn the edge change happens…', 'Before the fall line', 'After the fall line', 'Once stopped', 'Never'],
 
+  ['slope', 'Where do crossed skis or a board go?', 'At least 10 m uphill', 'Right next to them', '2 m downhill', 'At the lift'],
+  ['slope', 'Injured lower leg: the boot?', 'Leave it on and do not loosen it', 'Take it off quickly', 'Loosen it fully', 'Swap it'],
+  ['lifts', 'Before a first lift ride, they should…', 'Have it explained and watch others', 'Just try it', 'Run at it', 'Sit on the button'],
+  ['climate', 'Two keen riders race ahead. You…', 'Set drills each can do at their own pace', 'Leave the slower ones', 'Tell them off in front of all', 'Stop the lesson'],
   ['cpr', 'Compressions to breaths?', '30 : 2', '15 : 1', '5 : 1', '30 : 5'],
   ['cpr', 'Compression rate per minute?', '100 to 120', '60 to 80', '80 to 90', '140 to 160'],
   ['cpr', 'Adult compression depth?', '5 to 6 cm', '2 to 3 cm', '8 to 10 cm', 'Half the chest'],
@@ -96,6 +100,7 @@ const ORDERS = [
   ['bindings', 'Getting strapped in', ['Sit down', 'Leash on leg', 'Heel to the hi-back', 'Ankle strap', 'Toe strap']],
   ['turns', 'Skills, in teaching order', ['Straight run', 'Side-slip', 'Diagonal side-slip', 'Falling leaf', 'C-turn', 'Linked turns']],
   ['tied', 'TIED', ['Task', 'Information', 'Evaluate', 'Develop']],
+  ['slope', 'Accident on the slope', ['Check it is safe', 'Stop them sliding or being hit', 'Cross board uphill', 'Treat life threats', 'Call ski patrol']],
   ['scene', 'DR ABC', ['Danger', 'Response', 'Airway', 'Breathing', 'CPR']],
   ['choke', 'Choking adult', ['Encourage cough', '5 back blows', '5 abdominal thrusts', 'Call 144, keep alternating']],
   ['burns', 'A burn', ['Cool 20 minutes', 'Remove rings and clothing', 'Cling film', 'Get it seen']],

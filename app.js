@@ -69,7 +69,7 @@ function section(s) {
 }
 
 const views = {
-  home: () => `${statusBar()}${focusBox()}<div class="tiles">${Object.entries(SECTIONS).map(([k, s]) => `<a href="#${k}"><b aria-hidden="true">${s.icon}</b><strong>${s.title}</strong><span>${s.sub}</span></a>`).join('')}</div>
+  home: () => `${statusBar()}<button type="button" class="go" data-run="mix">▶ Play a run<small>10 questions, about 2 minutes</small></button>${focusBox()}<div class="tiles">${Object.entries(SECTIONS).map(([k, s]) => `<a href="#${k}"><b aria-hidden="true">${s.icon}</b><strong>${s.title}</strong><span>${s.sub}</span></a>`).join('')}</div>
     <h2>Most needed</h2><ul class="rows">${['before', 'theme', 'bindings', 'slide', 'cpr', 'head', 'burns'].map(id => row(byId(id))).join('')}</ul>
     <h2>Card of the day</h2><ul class="rows">${row(CARDS[Math.floor(Date.now() / 864e5) % CARDS.length])}</ul>
     <p class="hint">A <span class="nc">?</span> means that line has not been checked yet. This is a memory aid, not a replacement for your training or your school's rules.</p>`,
@@ -225,10 +225,10 @@ app.addEventListener('touchend', e => {
 
 addEventListener('hashchange', () => { q.value = ''; show.hidden = true; render(); });
 q.addEventListener('input', () => { render(); scrollTo(0, 0); });
-// Tapping a result for the card already in the address bar does not change the hash.
+// A link to the address we are already on does not fire hashchange (search results, "Back to Train").
 app.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#"]');
-  if (a && q.value && a.getAttribute('href') === location.hash) { q.value = ''; render(); }
+  if (a && a.getAttribute('href') === location.hash) { q.value = ''; render(); }
 });
 document.querySelector('.home').addEventListener('click', () => { q.value = ''; if (!location.hash || location.hash === '#') render(); });
 
@@ -254,4 +254,9 @@ app.addEventListener('input', e => {
 });
 
 render();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+if ('serviceWorker' in navigator) {
+  // When a new version takes over, reload once so it shows straight away (never mid-game).
+  const updating = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (updating && !game) location.reload(); });
+  navigator.serviceWorker.register('sw.js');
+}
