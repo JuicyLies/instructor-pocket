@@ -20,7 +20,7 @@ const SECTIONS = {
   aid: { title: 'First aid', icon: '✚', sub: 'Numbers and steps' },
   safe: { title: 'Safeguarding', icon: '🛡', sub: 'Children and reporting' },
   german: { title: 'German', icon: '💬', sub: 'Say it or show it' },
-  quiz: { title: 'Quiz', icon: '❓', sub: 'Test yourself' },
+  train: { title: 'Train', icon: '🔥', sub: 'Games, streak, levels' },
   notes: { title: 'My notes', icon: '✎', sub: 'Saved on this phone' },
 };
 
@@ -48,10 +48,11 @@ function card(c) {
   if (c.check) h += `<ul class="check">${c.check.map(i => `<li><label><input type="checkbox"><span>${line(i)}</span></label></li>`).join('')}</ul>`;
   if (c.steps) h += list('ol', c.steps);
   if (c.adult) h += toggle() + `<div class="say">${list('ul', c[who])}</div>`;
+  if (c.scale) h += `<ul class="scale">${c.scale.map(([k, t, name, signs]) => `<li class="t-${k}"><b>${t}</b><strong>${name}</strong>${signs ? `<span>${esc(signs)}</span>` : ''}</li>`).join('')}</ul>`;
   if (c.points) h += list('ul', c.points);
   if (c.faults) h += `<h2>Common faults</h2><dl>${c.faults.map(([f, fix]) => `<dt>✖ ${line(f)}</dt><dd>➜ ${line(fix)}</dd>`).join('')}</dl>`;
   if (c.de) h += `<h2>In German</h2>${c.adult ? '' : toggle()}<ul class="plain">${c.de.map(phrase).join('')}</ul>`;
-  h += `<p class="tags">${c.src.map(s => `<span class="tag ${s}">${SRC[s].mark} ${SRC[s].label}</span>`).join('')}</p>`;
+  h += `<p class="tags">${c.src.map(s => `<span class="tag ${s}">${SRC[s].mark} ${SRC[s].label}${s === 'manual' && c.page ? `, p. ${c.page}` : ''}</span>`).join('')}</p>`;
   if (c.links) h += `<ul class="links">${c.links.map(k => `<li><a href="${LINKS[k][1]}" target="_blank" rel="noopener">${esc(LINKS[k][0])}</a></li>`).join('')}</ul>`;
   // next / previous within the section
   const sib = CARDS.filter(x => x.s === c.s), i = sib.indexOf(c);
@@ -68,9 +69,10 @@ function section(s) {
 }
 
 const views = {
-  home: () => `<div class="tiles">${Object.entries(SECTIONS).map(([k, s]) => `<a href="#${k}"><b aria-hidden="true">${s.icon}</b><strong>${s.title}</strong><span>${s.sub}</span></a>`).join('')}</div>
-    <h2>Most needed</h2><ul class="rows">${['before', 'bindings', 'slide', 'cpr', 'head', 'burns'].map(id => row(byId(id))).join('')}</ul>
-    <p class="hint">A <span class="nc">?</span> means nobody has checked that line yet. This is a memory aid, not a replacement for your training or your school's rules.</p>`,
+  home: () => `${statusBar()}${focusBox()}<div class="tiles">${Object.entries(SECTIONS).map(([k, s]) => `<a href="#${k}"><b aria-hidden="true">${s.icon}</b><strong>${s.title}</strong><span>${s.sub}</span></a>`).join('')}</div>
+    <h2>Most needed</h2><ul class="rows">${['before', 'theme', 'bindings', 'slide', 'cpr', 'head', 'burns'].map(id => row(byId(id))).join('')}</ul>
+    <h2>Card of the day</h2><ul class="rows">${row(CARDS[Math.floor(Date.now() / 864e5) % CARDS.length])}</ul>
+    <p class="hint">A <span class="nc">?</span> means that line has not been checked yet. This is a memory aid, not a replacement for your training or your school's rules.</p>`,
   teach: () => section('teach'),
   aid: () => section('aid'),
   safe: () => section('safe'),
@@ -88,16 +90,18 @@ const views = {
     <ul class="plain">${['little', 'english', 'ambulance', 'rescue', 'injured', 'unconscious', 'breathing', 'onpiste'].map(phrase).join('')}</ul>
     <h2>Now</h2><ul class="rows">${['scene', 'cpr', 'cprchild', 'bleed', 'choke', 'head', 'spine', 'anaph'].map(id => row(byId(id))).join('')}</ul>
     <p class="tags"><span class="tag official">✔ Numbers: oesterreich.gv.at</span></p>`,
-  quiz: () => {
-    const order = QUIZ.map((x, i) => i).sort(() => Math.random() - 0.5);
-    return `<h1>Quiz</h1><p class="hint">Say the answer out loud, then tap.</p>` +
-      order.map(i => `<details><summary>${esc(QUIZ[i][0])}</summary><p>${esc(QUIZ[i][1])}</p></details>`).join('');
-  },
+  train: () => trainHome(),
   notes: () => `<h1>My notes</h1><p class="hint">Saved only on this phone. Not uploaded anywhere.</p>
+    <label class="field">My focus (shows on the home screen)<textarea data-note="focus" rows="3" placeholder="One or two things you are working on.">${esc(store.get('focus', ''))}</textarea></label>
     <label class="field">Contacts and meeting point<textarea data-note="contacts" rows="4" placeholder="School number, safeguarding lead, first aid kit, meeting point…">${esc(store.get('contacts', ''))}</textarea></label>
     <label class="field">What I learnt<textarea data-note="learnt" rows="12" placeholder="After each lesson: one thing that worked, one thing to fix.">${esc(store.get('learnt', ''))}</textarea></label>
     <p id="saved" role="status"></p>`,
 };
+
+function focusBox() {
+  const f = store.get('focus', '').trim();
+  return f ? `<a class="focus" href="#notes"><small>My focus</small>${esc(f)}</a>` : '';
+}
 
 // ───────── search ─────────
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
@@ -127,7 +131,7 @@ function hit(term, list, fuzzy) {
 function search(text) {
   const terms = words(text).filter(t => t.length > 1 || /\d/.test(t));
   if (!terms.length) return [];
-  const run = fuzzy => INDEX.map(e => {
+  const run = (fuzzy, need = terms.length) => INDEX.map(e => {
     let score = 0, matched = 0;
     for (const t of terms) {
       const syn = SYNONYMS.find(g => g.includes(t) || g.includes(t.replace(/s$/, ''))) || [];
@@ -137,9 +141,11 @@ function search(text) {
       score += s;
     }
     return { c: e.c, score, matched };
-  }).filter(r => r.matched === terms.length).sort((a, b) => b.score - a.score);
+  }).filter(r => r.matched >= need).sort((a, b) => b.matched - a.matched || b.score - a.score);
   const exact = run(false);
-  return (exact.length ? exact : run(true)).map(r => r.c);
+  let found = exact.length ? exact : run(true);
+  if (!found.length && terms.length > 1) found = run(true, 1); // better a partial hit than nothing
+  return found.map(r => r.c);
 }
 
 function phraseHits(text) {
@@ -197,6 +203,7 @@ function say(text) {
 // ───────── routing ─────────
 function render(keepScroll) {
   stopBeat();
+  quitTraining();
   if (q.value.trim()) { app.innerHTML = results(q.value); return; }
   const h = location.hash.slice(1);
   const c = h.startsWith('c/') && byId(h.slice(2));
@@ -204,6 +211,17 @@ function render(keepScroll) {
   app.innerHTML = c ? card(c) : (views[h] || views.home)();
   scrollTo(0, keepScroll ? y : 0);
 }
+
+// swipe left or right on a card to move through the lesson
+let touch = null;
+app.addEventListener('touchstart', e => { touch = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+app.addEventListener('touchend', e => {
+  if (!touch || !location.hash.startsWith('#c/') || q.value) return;
+  const dx = e.changedTouches[0].clientX - touch[0], dy = e.changedTouches[0].clientY - touch[1];
+  if (Math.abs(dx) < 80 || Math.abs(dy) > Math.abs(dx) / 2) return;
+  const c = byId(location.hash.slice(3)), sib = CARDS.filter(x => x.s === c?.s), to = sib[sib.indexOf(c) + (dx < 0 ? 1 : -1)];
+  if (c && to) location.hash = 'c/' + to.id;
+}, { passive: true });
 
 addEventListener('hashchange', () => { q.value = ''; show.hidden = true; render(); });
 q.addEventListener('input', () => { render(); scrollTo(0, 0); });
@@ -217,6 +235,7 @@ document.querySelector('.home').addEventListener('click', () => { q.value = ''; 
 document.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
+  if (trainClick(b)) return;
   if (b.dataset.who) { who = b.dataset.who; store.set('who', who); render(true); }
   else if (b.dataset.say) say(b.dataset.say);
   else if (b.dataset.show) {

@@ -1,6 +1,6 @@
 // Bump VERSION whenever any file changes, so phones pick up the new copy.
-const VERSION = 'v1';
-const FILES = ['./', 'index.html', 'style.css', 'content.js', 'app.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const VERSION = 'v2';
+const FILES = ['./', 'index.html', 'style.css', 'content.js', 'quiz.js', 'train.js', 'app.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION)

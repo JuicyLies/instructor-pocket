@@ -74,3 +74,46 @@ textarea { display: block; width: 100%; margin-top: .4rem; font: inherit; font-w
 #show small { font-size: 1.1rem; color: #444; }
 #show button { color: #000; background: #fff; border-color: #000; padding: 0 2rem; }
 :focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+
+/* training */
+.status { display: flex; align-items: center; gap: .8rem; margin: 0 0 .8rem; padding: .7rem .8rem; background: var(--panel); border: 2px solid var(--line); border-radius: .9rem; text-decoration: none; color: inherit; }
+.flame { display: flex; flex-direction: column; align-items: center; min-width: 3.4rem; font-size: .75rem; color: var(--soft); }
+.flame b { font-size: 1.9rem; line-height: 1; color: var(--orange); }
+.flame b::before { content: "🔥"; font-size: 1.1rem; }
+.meter { flex: 1; display: flex; flex-direction: column; gap: .3rem; }
+.meter small { color: var(--soft); }
+.bar { display: block; height: .7rem; background: var(--line); border-radius: 99px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--blue); border-radius: 99px; transition: width .35s ease-out; }
+.focus { display: block; margin-bottom: .8rem; padding: .6rem .9rem; border-left: .4rem solid var(--orange); border-radius: .5rem; background: var(--panel); color: inherit; text-decoration: none; font-weight: 600; white-space: pre-line; }
+.focus small { display: block; color: var(--soft); font-weight: 400; }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: .3rem; list-style: none; padding: 0; }
+.week li { display: flex; flex-direction: column; align-items: center; padding: .3rem 0; border: 1px solid var(--line); border-radius: .5rem; font-size: .8rem; }
+.week li.on { background: var(--blue); color: var(--on-blue); border-color: var(--blue); }
+.go { display: block; width: 100%; min-height: 3.8rem; margin: .8rem 0; background: var(--blue); color: var(--on-blue); border-color: var(--blue); font-weight: 800; font-size: 1.25rem; }
+.go small, .modes small { display: block; font-size: .8rem; font-weight: 400; }
+.modes { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.modes button { padding: .7rem; font-weight: 700; }
+.topic { display: grid; grid-template-columns: 1fr auto; gap: .3rem .6rem; width: 100%; padding: .7rem .9rem; text-align: left; font-weight: 600; }
+.topic em { font-style: normal; color: var(--blue); }
+.topic .bar { grid-column: 1 / -1; }
+.hud { display: flex; align-items: center; gap: .8rem; }
+.hud .bar { flex: 1; }
+.hud strong { min-width: 3rem; text-align: right; }
+.qtext { margin: 1.2rem 0; }
+.opts { display: grid; gap: .6rem; margin-top: .8rem; }
+.opts button { padding: .8rem 1rem; text-align: left; font-weight: 600; }
+.opts button:disabled { opacity: .65; cursor: default; }
+.opts button.right { opacity: 1; background: var(--blue); color: var(--on-blue); border-color: var(--blue); animation: pop .25s ease-out; }
+.opts button.wrong { opacity: 1; background: var(--orange); color: var(--on-orange); border-color: var(--orange); border-style: dashed; animation: nudge .25s ease-out; }
+.verdict { font-weight: 800; font-size: 1.2rem; text-align: center; }
+.miss { padding: .6rem .9rem; background: var(--panel); border: 1px solid var(--line); border-radius: .7rem; }
+@keyframes pop { 50% { transform: scale(1.03); } }
+@keyframes nudge { 33% { transform: translateX(-6px); } 66% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* temperature scale: orange is hot, blue is cold, every band is also named */
+.scale { list-style: none; padding: 0; }
+.scale li { display: grid; grid-template-columns: 5.5rem 1fr; gap: 0 .6rem; padding: .6rem .8rem; background: var(--panel); border-left: .7rem solid var(--line); border-radius: .5rem; }
+.scale span { grid-column: 2; font-size: .95rem; }
+.scale .t-hot { border-left-color: #a84300; } .scale .t-warm { border-left-color: #f0a04b; }
+.scale .t-cool { border-left-color: #8fc1ff; } .scale .t-cold { border-left-color: #3b82d6; } .scale .t-freezing { border-left-color: #0a3d7a; }
