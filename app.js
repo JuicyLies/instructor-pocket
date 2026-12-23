@@ -51,7 +51,7 @@ function card(c) {
   if (c.scale) h += `<ul class="scale">${c.scale.map(([k, t, name, signs]) => `<li class="t-${k}"><b>${t}</b><strong>${name}</strong>${signs ? `<span>${esc(signs)}</span>` : ''}</li>`).join('')}</ul>`;
   if (c.points) h += list('ul', c.points);
   if (c.faults) h += `<h2>Common faults</h2><dl>${c.faults.map(([f, fix]) => `<dt>✖ ${line(f)}</dt><dd>➜ ${line(fix)}</dd>`).join('')}</dl>`;
-  if (c.de) h += `<h2>In German</h2>${c.adult ? '' : toggle()}<ul class="plain">${c.de.map(phrase).join('')}</ul>`;
+  if (c.de) h += `<h2>In German</h2>${c.adult || !c.de.some(k => PHRASES[k].sie) ? '' : toggle()}<ul class="plain">${c.de.map(phrase).join('')}</ul>`;
   h += `<p class="tags">${c.src.map(s => `<span class="tag ${s}">${SRC[s].mark} ${SRC[s].label}${s === 'manual' && c.page ? `, p. ${c.page}` : ''}</span>`).join('')}</p>`;
   if (c.links) h += `<ul class="links">${c.links.map(k => `<li><a href="${LINKS[k][1]}" target="_blank" rel="noopener">${esc(LINKS[k][0])}</a></li>`).join('')}</ul>`;
   // next / previous within the section
@@ -69,7 +69,7 @@ function section(s) {
 }
 
 const views = {
-  home: () => `${statusBar()}<button type="button" class="go" data-run="mix">▶ Play a run<small>10 questions, about 2 minutes</small></button>${focusBox()}<div class="tiles">${Object.entries(SECTIONS).map(([k, s]) => `<a href="#${k}"><b aria-hidden="true">${s.icon}</b><strong>${s.title}</strong><span>${s.sub}</span></a>`).join('')}</div>
+  home: () => `${statusBar()}<button type="button" class="go" data-run="mix">▶ Play a run<small>10 questions, about 2 minutes</small></button><a class="go alt" href="#c/gamestart">🎲 Kids games<small>For the start, middle and end of a lesson</small></a>${focusBox()}<div class="tiles">${Object.entries(SECTIONS).map(([k, s]) => `<a href="#${k}"><b aria-hidden="true">${s.icon}</b><strong>${s.title}</strong><span>${s.sub}</span></a>`).join('')}</div>
     <h2>Most needed</h2><ul class="rows">${['before', 'theme', 'bindings', 'slide', 'cpr', 'head', 'burns'].map(id => row(byId(id))).join('')}</ul>
     <h2>Card of the day</h2><ul class="rows">${row(CARDS[Math.floor(Date.now() / 864e5) % CARDS.length])}</ul>
     <p class="hint">A <span class="nc">?</span> means that line has not been checked yet. This is a memory aid, not a replacement for your training or your school's rules.</p>`,
