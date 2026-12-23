@@ -190,6 +190,7 @@ function startBeat(btn) {
 
 // ───────── speech ─────────
 function say(text) {
+  if (window.NativeTTS) return NativeTTS.speak(text, 0.85); // Android app: phone's own voice
   if (!('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
@@ -254,7 +255,7 @@ app.addEventListener('input', e => {
 });
 
 render();
-if ('serviceWorker' in navigator) {
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   // When a new version takes over, reload once so it shows straight away (never mid-game).
   const updating = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (updating && !game) location.reload(); });
